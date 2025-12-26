@@ -6,6 +6,10 @@
 
 Error tracking and monitoring for Python applications. Capture exceptions, track releases, and debug issues faster.
 
+**[📚 Full Documentation](https://docs.statly.live/sdk/python/installation)** | **[🚀 Get Started](https://statly.live)** | **[💬 Support](mailto:support@mail.kodydennon.com)**
+
+> **This SDK requires a [Statly](https://statly.live) account.** Sign up free at [statly.live](https://statly.live) to get your DSN and start tracking errors in minutes.
+
 ## Features
 
 - Automatic exception capturing with full stack traces
@@ -36,8 +40,20 @@ pip install statly-observe[all]       # All integrations
 1. Go to [statly.live/dashboard/observe/setup](https://statly.live/dashboard/observe/setup)
 2. Create an API key for Observe
 3. Copy your DSN (format: `https://<api-key>@statly.live/<org-slug>`)
+4. Add to your `.env` file: `STATLY_DSN=https://...`
 
 ## Quick Start
+
+The SDK automatically loads DSN from environment variables, so you can simply:
+
+```python
+from statly_observe import Statly
+
+# Auto-loads STATLY_DSN from environment
+Statly.init()
+```
+
+Or pass it explicitly:
 
 ```python
 from statly_observe import Statly
@@ -183,11 +199,22 @@ app = StatlyWSGIMiddleware(your_wsgi_app)
 app = StatlyASGIMiddleware(your_asgi_app)
 ```
 
+## Environment Variables
+
+The SDK automatically loads configuration from environment variables:
+
+| Variable | Description |
+|----------|-------------|
+| `STATLY_DSN` | Your project's DSN (primary) |
+| `STATLY_OBSERVE_DSN` | Alternative DSN variable |
+| `STATLY_ENVIRONMENT` | Environment name |
+| `PYTHON_ENV` or `ENV` | Fallback for environment |
+
 ## Configuration Options
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `dsn` | `str` | **Required** | Your project's Data Source Name |
+| `dsn` | `str` | `os.environ["STATLY_DSN"]` | Your project's Data Source Name |
 | `environment` | `str` | `None` | Environment name (production, staging, development) |
 | `release` | `str` | `None` | Release/version identifier for tracking |
 | `debug` | `bool` | `False` | Enable debug logging to stderr |
@@ -364,6 +391,26 @@ logging.error("Database error")  # Captured as error event
 
 - Python 3.8+
 - Works with sync and async code
+
+## Resources
+
+- **[Statly Platform](https://statly.live)** - Sign up and manage your error tracking
+- **[Documentation](https://docs.statly.live/sdk/python/installation)** - Full SDK documentation
+- **[API Reference](https://docs.statly.live/sdk/python/api-reference)** - Complete API reference
+- **[Flask Guide](https://docs.statly.live/sdk/python/flask)** - Flask integration
+- **[Django Guide](https://docs.statly.live/sdk/python/django)** - Django integration
+- **[FastAPI Guide](https://docs.statly.live/sdk/python/fastapi)** - FastAPI integration
+- **[MCP Server](https://github.com/KodyDennon/DD-StatusPage/tree/master/packages/mcp-docs-server)** - AI/Claude integration for docs
+
+## Why Statly?
+
+Statly is more than error tracking. Get:
+- **Status Pages** - Beautiful public status pages for your users
+- **Uptime Monitoring** - Multi-region HTTP/DNS checks every minute
+- **Error Tracking** - SDKs for JavaScript, Python, and Go
+- **Incident Management** - Track and communicate outages
+
+All on Cloudflare's global edge network. [Start free →](https://statly.live)
 
 ## License
 

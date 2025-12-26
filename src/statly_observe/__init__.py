@@ -9,6 +9,10 @@ Example:
     >>> # Get your DSN from statly.live/dashboard/observe/setup
     >>> Statly.init(dsn="https://sk_live_xxx@statly.live/your-org")
     >>>
+    >>> # Or auto-load from environment
+    >>> # Set STATLY_DSN in your .env file
+    >>> Statly.init()
+    >>>
     >>> # Errors are captured automatically
     >>>
     >>> # Manual capture
@@ -24,13 +28,32 @@ Example:
     >>> Statly.set_user(id="user-123", email="user@example.com")
 """
 
+import os as _os
+
 from .client import StatlyClient
 from .scope import Scope
 from .event import Event, EventLevel
 from .breadcrumb import Breadcrumb, BreadcrumbType
 from .transport import Transport
 
-__version__ = "0.1.0"
+
+def _load_dsn_from_env() -> str | None:
+    """Load DSN from environment variables."""
+    return (
+        _os.environ.get("STATLY_DSN")
+        or _os.environ.get("STATLY_OBSERVE_DSN")
+    )
+
+
+def _load_environment_from_env() -> str | None:
+    """Load environment from environment variables."""
+    return (
+        _os.environ.get("STATLY_ENVIRONMENT")
+        or _os.environ.get("PYTHON_ENV")
+        or _os.environ.get("ENV")
+    )
+
+__version__ = "0.1.2"
 __all__ = [
     "Statly",
     "StatlyClient",
@@ -60,7 +83,7 @@ class Statly:
 
     @staticmethod
     def init(
-        dsn: str,
+        dsn: str | None = None,
         environment: str | None = None,
         release: str | None = None,
         debug: bool = False,
@@ -72,15 +95,28 @@ class Statly:
         """
         Initialize the Statly SDK.
 
+        DSN can be passed explicitly or loaded from environment variables:
+        - STATLY_DSN
+        - STATLY_OBSERVE_DSN
+
         Args:
             dsn: The Data Source Name (DSN) for your project.
+                 Optional if STATLY_DSN is set in environment.
             environment: The environment name (e.g., "production", "staging").
+                         Auto-loads from STATLY_ENVIRONMENT, PYTHON_ENV, or ENV.
             release: The release version of your application.
             debug: Enable debug mode for verbose logging.
             sample_rate: Sample rate for events (0.0 to 1.0).
             max_breadcrumbs: Maximum number of breadcrumbs to store.
             before_send: Callback to modify or drop events before sending.
             transport: Custom transport for sending events.
+
+        Example:
+            # Explicit DSN
+            Statly.init(dsn="https://sk_live_xxx@statly.live/your-org")
+
+            # Auto-load from .env (STATLY_DSN)
+            Statly.init()
         """
         global _client
         if _client is not None:
@@ -92,9 +128,26 @@ class Statly:
             )
             return
 
+        # Auto-load DSN from environment if not provided
+        resolved_dsn = dsn or _load_dsn_from_env()
+        if not resolved_dsn:
+            import sys
+            print(
+                "[Statly] No DSN provided. Set STATLY_DSN in your environment or pass dsn to init().",
+                file=sys.stderr,
+            )
+            print(
+                "[Statly] Get your DSN at https://statly.live/dashboard/observe/setup",
+                file=sys.stderr,
+            )
+            return
+
+        # Auto-load environment from env if not provided
+        resolved_environment = environment or _load_environment_from_env()
+
         _client = StatlyClient(
-            dsn=dsn,
-            environment=environment,
+            dsn=resolved_dsn,
+            environment=resolved_environment,
             release=release,
             debug=debug,
             sample_rate=sample_rate,

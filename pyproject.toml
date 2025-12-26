@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "statly-observe"
-version = "0.1.0"
+version = "0.1.2"
 description = "Error tracking and monitoring SDK for Python applications"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.8"
 authors = [
-    { name = "Statly", email = "support@statly.live" }
+    { name = "Statly", email = "support@mail.kodydennon.com" }
 ]
 keywords = ["error-tracking", "monitoring", "observability", "statly"]
 classifiers = [
@@ -46,9 +46,12 @@ flask = ["flask>=2.0.0", "blinker>=1.4"]
 fastapi = ["fastapi>=0.100.0", "starlette>=0.27.0"]
 celery = ["celery>=5.0.0"]
 
+[project.scripts]
+statly-observe = "statly_observe.cli:main"
+
 [project.urls]
 Homepage = "https://statly.live"
-Documentation = "https://docs.statly.live/sdks/python"
+Documentation = "https://docs.statly.live/sdk/python/installation"
 Repository = "https://github.com/KodyDennon/statly-python"
 Issues = "https://github.com/KodyDennon/statly-python/issues"
 
