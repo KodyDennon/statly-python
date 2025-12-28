@@ -54,7 +54,7 @@ def _load_environment_from_env() -> str | None:
         or _os.environ.get("ENV")
     )
 
-__version__ = "0.1.2"
+__version__ = "0.2.0"
 __all__ = [
     "Statly",
     "StatlyClient",
