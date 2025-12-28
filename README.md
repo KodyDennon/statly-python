@@ -13,6 +13,8 @@ Error tracking and monitoring for Python applications. Capture exceptions, track
 ## Features
 
 - Automatic exception capturing with full stack traces
+- **Distributed Tracing**: Track function execution and latency across your app
+- **Performance Monitoring**: Measure execution time and success rates
 - Breadcrumbs for debugging context
 - User context tracking
 - Release tracking
@@ -92,6 +94,39 @@ Statly.add_breadcrumb(
 
 # Always close before exit
 Statly.close()
+```
+
+## Tracing & Performance
+
+Statly Observe supports distributed tracing to help you visualize function execution and measure performance.
+
+### Automatic Tracing (Decorators)
+
+Use the `@Statly.trace()` decorator to automatically time functions and capture their results:
+
+```python
+from statly_observe import Statly
+
+@Statly.trace("process_order", tags={"priority": "high"})
+async def handle_order(order_id):
+    # This function is now automatically timed
+    # Any exceptions will be linked to this span
+    result = await database.save(order_id)
+    return result
+```
+
+### Manual Spans
+
+For more granular control, you can start and finish spans manually:
+
+```python
+span = Statly.start_span("heavy_computation")
+try:
+    # Perform operation
+    do_work()
+    span.set_tag("items_processed", "100")
+finally:
+    span.finish() # Sends data to Statly
 ```
 
 ## Framework Integrations

@@ -29,6 +29,7 @@ Example:
 """
 
 import os as _os
+from typing import Callable, Any
 
 from .client import StatlyClient
 from .scope import Scope
@@ -72,6 +73,8 @@ __all__ = [
     "add_breadcrumb",
     "flush",
     "close",
+    "trace",
+    "start_span",
 ]
 
 # Global client instance
@@ -89,7 +92,7 @@ class Statly:
         debug: bool = False,
         sample_rate: float = 1.0,
         max_breadcrumbs: int = 100,
-        before_send: callable | None = None,
+        before_send: Callable | None = None,
         transport: Transport | None = None,
     ) -> None:
         """
@@ -319,6 +322,27 @@ class Statly:
         """Get the current client instance."""
         return _client
 
+    @staticmethod
+    def trace(name: str | None = None, tags: dict[str, str] | None = None) -> Callable:
+        """
+        Decorator to automatically trace a function execution.
+        """
+        if _client is None:
+            # If not initialized, return a no-op decorator
+            def decorator(func):
+                return func
+            return decorator
+        return _client.trace(name=name, tags=tags)
+
+    @staticmethod
+    def start_span(name: str, tags: dict[str, str] | None = None):
+        """
+        Start a new tracing span.
+        """
+        if _client is None:
+            return None
+        return _client.start_span(name, tags=tags)
+
 
 # Convenience aliases for module-level access
 def init(*args, **kwargs) -> None:
@@ -364,3 +388,13 @@ def flush(*args, **kwargs) -> None:
 def close(*args, **kwargs) -> None:
     """Close the SDK. See Statly.close() for details."""
     Statly.close(*args, **kwargs)
+
+
+def trace(*args, **kwargs) -> Callable:
+    """Trace a function. See Statly.trace() for details."""
+    return Statly.trace(*args, **kwargs)
+
+
+def start_span(*args, **kwargs):
+    """Start a span. See Statly.start_span() for details."""
+    return Statly.start_span(*args, **kwargs)

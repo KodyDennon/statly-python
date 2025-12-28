@@ -13,6 +13,8 @@ from typing import Any, Callable
 from .event import Event, EventLevel, extract_exception_info, get_runtime_context
 from .scope import Scope, ScopeManager
 from .transport import Transport, HttpTransport, TransportOptions
+from .span import Span
+from .telemetry import TelemetryProvider
 
 logger = logging.getLogger("statly_observe")
 
@@ -72,6 +74,10 @@ class StatlyClient:
 
         # Initialize scope manager
         self.scope_manager = ScopeManager(max_breadcrumbs=max_breadcrumbs)
+
+        # Initialize telemetry provider
+        self.telemetry = TelemetryProvider()
+        self.telemetry.set_client(self)
 
         # Original excepthook
         self._original_excepthook: Callable | None = None
@@ -204,6 +210,35 @@ class StatlyClient:
 
         # Send event
         return self._send_event(event)
+
+    def capture_span(self, span: Span) -> str:
+        """
+        Capture a completed span and send it to Statly.
+        """
+        event = Event(
+            level=EventLevel.SPAN,
+            message=f"Span: {span.name}",
+            environment=self.environment,
+            release=self.release,
+            server_name=self._server_name,
+            contexts=get_runtime_context(),
+            span=span.to_dict(),
+        )
+
+        # Apply scope
+        scope = self.scope_manager.get_current()
+        scope.apply_to_event(event)
+
+        return self._send_event(event)
+
+    def start_span(self, name: str, tags: dict[str, str] | None = None) -> Span:
+        """Start a new tracing span."""
+        return self.telemetry.start_span(name, tags=tags)
+
+    def trace(self, name: str | None = None, tags: dict[str, str] | None = None) -> Callable:
+        """Decorator for tracing functions."""
+        from .telemetry import trace
+        return trace(name=name, tags=tags)
 
     def _send_event(self, event: Event) -> str:
         """

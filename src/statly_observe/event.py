@@ -22,6 +22,7 @@ class EventLevel(str, Enum):
     WARNING = "warning"
     ERROR = "error"
     FATAL = "fatal"
+    SPAN = "span"
 
 
 @dataclass
@@ -129,6 +130,9 @@ class Event:
     # Request context (for web frameworks)
     request: dict[str, Any] | None = None
 
+    # Tracing / Performance
+    span: dict[str, Any] | None = None
+
     def to_dict(self) -> dict[str, Any]:
         """Convert event to dictionary for serialization."""
         result: dict[str, Any] = {
@@ -144,6 +148,9 @@ class Event:
 
         if self.exception:
             result["exception"] = {"values": [e.to_dict() for e in self.exception]}
+
+        if self.span:
+            result["span"] = self.span
 
         if self.contexts:
             result["contexts"] = self.contexts
