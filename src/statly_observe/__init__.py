@@ -75,7 +75,22 @@ __all__ = [
     "close",
     "trace",
     "start_span",
+    # Logger
+    "Logger",
+    "LogLevel",
+    "LogEntry",
+    "LoggerConfig",
+    "Scrubber",
 ]
+
+# Logger imports
+from .logger import (
+    Logger,
+    LogLevel,
+    LogEntry,
+    LoggerConfig,
+    Scrubber,
+)
 
 # Global client instance
 _client: StatlyClient | None = None

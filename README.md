@@ -13,6 +13,7 @@ Error tracking and monitoring for Python applications. Capture exceptions, track
 ## Features
 
 - Automatic exception capturing with full stack traces
+- **Structured Logging**: Production-grade logging with automatic scrubbing
 - **Distributed Tracing**: Track function execution and latency across your app
 - **Performance Monitoring**: Measure execution time and success rates
 - Breadcrumbs for debugging context
@@ -128,6 +129,119 @@ try:
 finally:
     span.finish() # Sends data to Statly
 ```
+
+## Structured Logging
+
+The Logger class provides production-grade structured logging with automatic secret scrubbing, session management, and batching.
+
+### Quick Start
+
+```python
+from statly_observe import Logger
+
+logger = Logger(
+    dsn='https://sk_live_xxx@statly.live/your-org',
+    environment='production',
+    logger_name='api-server',
+)
+
+# Log at different levels
+logger.trace('Entering function', args=[1, 2, 3])
+logger.debug('Processing request', request_id='req_123')
+logger.info('User logged in', user_id='user_123')
+logger.warn('Rate limit approaching', current=95, limit=100)
+logger.error('Payment failed', order_id='ord_456', error='Card declined')
+logger.fatal('Database connection lost', host='db.example.com')
+logger.audit('User role changed', user_id='user_123', new_role='admin')
+
+# Always close before exit
+logger.close()
+```
+
+### Context Manager
+
+Use the logger as a context manager for automatic cleanup:
+
+```python
+with Logger(dsn='...') as logger:
+    logger.info('Processing...')
+# Automatically flushed and closed
+```
+
+### Child Loggers
+
+Create child loggers with inherited context:
+
+```python
+request_logger = logger.child(
+    context={'request_id': 'req_123'},
+    logger_name='request-handler',
+)
+
+request_logger.info('Processing request')  # Includes request_id automatically
+```
+
+### User Context
+
+Associate logs with users:
+
+```python
+logger.set_user(
+    id='user_123',
+    email='jane@example.com',
+    name='Jane Doe',
+)
+```
+
+### Secret Scrubbing
+
+The logger automatically scrubs sensitive data (API keys, passwords, credit cards, etc.). Add custom patterns:
+
+```python
+logger = Logger(
+    dsn='...',
+    scrub_patterns=[
+        r'my-custom-secret-[a-z0-9]+',
+        r'internal-token-\d+',
+    ],
+)
+```
+
+### Sample Rates
+
+Control log volume with per-level sampling:
+
+```python
+logger = Logger(
+    dsn='...',
+    sample_rates={
+        'trace': 0.01,   # 1% of trace logs
+        'debug': 0.1,    # 10% of debug logs
+        'info': 0.5,     # 50% of info logs
+        'warn': 1.0,     # 100% of warnings
+        'error': 1.0,    # 100% of errors
+        'fatal': 1.0,    # 100% of fatal
+    },
+)
+```
+
+### Logger Options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `dsn` | `str` | required | Your project's Data Source Name |
+| `environment` | `str` | `None` | Environment name |
+| `release` | `str` | `None` | Release/version identifier |
+| `logger_name` | `str` | `None` | Logger name for filtering |
+| `session_id` | `str` | auto-generated | Session ID for grouping logs |
+| `user` | `dict` | `None` | User context |
+| `default_context` | `dict` | `{}` | Default context for all logs |
+| `min_level` | `str` | `'trace'` | Minimum level to log |
+| `sample_rates` | `dict` | all 1.0 | Per-level sample rates |
+| `scrub_patterns` | `list[str]` | `[]` | Additional regex patterns to scrub |
+| `batch_size` | `int` | `50` | Batch size before flush |
+| `flush_interval` | `float` | `5.0` | Flush interval in seconds |
+| `max_queue_size` | `int` | `1000` | Max queue size |
 
 ## Framework Integrations
 
