@@ -170,7 +170,7 @@ class HttpTransport(Transport):
                     json={"events": batch},
                     headers={
                         "Content-Type": "application/json",
-                        "User-Agent": "statly-observe-python/0.1.0",
+                        "User-Agent": "statly-observe-python/0.2.0",
                         "X-Statly-DSN": self.dsn,
                     },
                     timeout=self.options.timeout,
@@ -290,7 +290,7 @@ class SyncTransport(Transport):
                     json=event,
                     headers={
                         "Content-Type": "application/json",
-                        "User-Agent": "statly-observe-python/0.1.0",
+                        "User-Agent": "statly-observe-python/0.2.0",
                         "X-Statly-DSN": self.dsn,
                     },
                     timeout=self.options.timeout,
